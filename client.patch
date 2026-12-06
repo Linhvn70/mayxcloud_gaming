@@ -566,10 +566,227 @@ z?n+%OA>!4O1njc}fgkWBk_?0k{BgAogW<l=8L#$1&E5k5z~CXH=V58)VI^$gW@YAK
 z1@Lh3aI<sqvvc!mbMp)H2nllwyyxN)=HhD3+M)SB07qv_J8R$n1%TPP1+=;Og!#CI
 Yxw-!bkN_pK0{{R}kWrPcmNE_de+o&KDF6Tf
 
+diff --git a/app/gui/AppView.qml b/app/gui/AppView.qml
+index 09a5c2d..088d002 100644
+--- a/app/gui/AppView.qml
++++ b/app/gui/AppView.qml
+@@ -80,6 +80,33 @@ CenteredGridView {
+         // Dim the app if it's hidden
+         opacity: model.hidden ? 0.4 : 1.0
+ 
++        id: appCard
++        hoverEnabled: true
++        scale: (hovered || highlighted) ? 1.05 : 1.0
++        Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
++
++        // MâyXCloud: khung thẻ game phát sáng
++        background: Item {
++            Rectangle {
++                anchors.fill: appFrame
++                anchors.margins: -6
++                radius: 24
++                color: "transparent"
++                border.width: 6
++                border.color: "#2229B6F6"
++                visible: appCard.hovered || appCard.highlighted
++            }
++            Rectangle {
++                id: appFrame
++                anchors.fill: parent
++                anchors.margins: 4
++                radius: 18
++                color: "#14223F"
++                border.width: (appCard.hovered || appCard.highlighted) ? 2 : 1
++                border.color: (appCard.hovered || appCard.highlighted) ? "#29B6F6" : "#3392B4E0"
++            }
++        }
++
+         Image {
+             property bool isPlaceholder: false
+ 
+@@ -116,6 +143,50 @@ CenteredGridView {
+             ToolTip.visible: (parent.hovered || parent.highlighted) && (!appNameText || appNameText.truncated)
+         }
+ 
++        // Nhãn "ĐANG CHẠY"
++        Rectangle {
++            visible: model.running
++            x: 18
++            y: 18
++            width: runningLabel.implicitWidth + 24
++            height: 26
++            radius: 13
++            color: "#E0158F4B"
++            Label {
++                id: runningLabel
++                anchors.centerIn: parent
++                text: qsTr("● ĐANG CHẠY")
++                font.pointSize: 9
++                font.bold: true
++                color: "white"
++            }
++        }
++
++        // Tên game trên nền mờ phía dưới poster
++        Rectangle {
++            visible: !appIcon.isPlaceholder
++            anchors.left: appIcon.left
++            anchors.right: appIcon.right
++            anchors.bottom: appIcon.bottom
++            height: 54
++            gradient: Gradient {
++                GradientStop { position: 0.0; color: "#00000000" }
++                GradientStop { position: 1.0; color: "#D9060D20" }
++            }
++            Label {
++                anchors.left: parent.left
++                anchors.right: parent.right
++                anchors.bottom: parent.bottom
++                anchors.margins: 8
++                text: model.name
++                font.pointSize: 11
++                font.bold: true
++                color: "white"
++                elide: Text.ElideRight
++                horizontalAlignment: Text.AlignHCenter
++            }
++        }
++
+         Loader {
+             active: model.running
+             asynchronous: true
+@@ -145,7 +216,7 @@ CenteredGridView {
+                     ToolTip.timeout: 3000
+                     ToolTip.visible: hovered
+ 
+-                    Material.background: "#D0808080"
++                    Material.background: "#E01565C0"
+                 }
+ 
+                 RoundButton {
+@@ -171,7 +242,7 @@ CenteredGridView {
+                     ToolTip.timeout: 3000
+                     ToolTip.visible: hovered
+ 
+-                    Material.background: "#D0808080"
++                    Material.background: "#E01565C0"
+                 }
+             }
+         }
+diff --git a/app/gui/MxBackground.qml b/app/gui/MxBackground.qml
+new file mode 100644
+index 0000000..b3b600b
+--- /dev/null
++++ b/app/gui/MxBackground.qml
+@@ -0,0 +1,95 @@
++import QtQuick 2.9
++
++// MâyXCloud Gaming — nền động: gradient xanh đêm, 2 quầng sáng trôi chậm và mây bay.
++Item {
++    id: bg
++
++    Rectangle {
++        anchors.fill: parent
++        gradient: Gradient {
++            GradientStop { position: 0.0; color: "#060D20" }
++            GradientStop { position: 0.55; color: "#0A1A3D" }
++            GradientStop { position: 1.0; color: "#0C2C60" }
++        }
++    }
++
++    // Quầng sáng xanh
++    Image {
++        id: orbBlue
++        source: "qrc:/res/mx-orb-blue.svg"
++        sourceSize.width: 512
++        sourceSize.height: 512
++        width: Math.max(bg.width, bg.height) * 0.85
++        height: width
++        x: -width * 0.25
++        y: -height * 0.35
++        opacity: 0.6
++        smooth: true
++
++        SequentialAnimation on x {
++            loops: Animation.Infinite
++            NumberAnimation { to: -orbBlue.width * 0.1; duration: 16000; easing.type: Easing.InOutSine }
++            NumberAnimation { to: -orbBlue.width * 0.3; duration: 16000; easing.type: Easing.InOutSine }
++        }
++        SequentialAnimation on y {
++            loops: Animation.Infinite
++            NumberAnimation { to: -orbBlue.height * 0.2; duration: 21000; easing.type: Easing.InOutSine }
++            NumberAnimation { to: -orbBlue.height * 0.4; duration: 21000; easing.type: Easing.InOutSine }
++        }
++    }
++
++    // Quầng sáng tím
++    Image {
++        id: orbViolet
++        source: "qrc:/res/mx-orb-violet.svg"
++        sourceSize.width: 512
++        sourceSize.height: 512
++        width: Math.max(bg.width, bg.height) * 0.8
++        height: width
++        x: bg.width - width * 0.7
++        y: bg.height - height * 0.65
++        opacity: 0.5
++        smooth: true
++
++        SequentialAnimation on x {
++            loops: Animation.Infinite
++            NumberAnimation { to: bg.width - orbViolet.width * 0.85; duration: 19000; easing.type: Easing.InOutSine }
++            NumberAnimation { to: bg.width - orbViolet.width * 0.55; duration: 19000; easing.type: Easing.InOutSine }
++        }
++    }
++
++    // Mây bay chậm
++    Repeater {
++        model: 3
++        delegate: Image {
++            id: cloud
++            source: "qrc:/res/mx-cloud.svg"
++            sourceSize.width: 256
++            sourceSize.height: 128
++            width: 220 + index * 90
++            height: width / 2
++            y: bg.height * (0.12 + index * 0.27)
++            opacity: 0.035 + index * 0.012
++            smooth: true
++
++            NumberAnimation on x {
++                loops: Animation.Infinite
++                from: -cloud.width
++                to: bg.width + cloud.width
++                duration: 90000 + index * 40000
++            }
++        }
++    }
++
++    // Tối nhẹ phía dưới để chữ dễ đọc
++    Rectangle {
++        anchors.left: parent.left
++        anchors.right: parent.right
++        anchors.bottom: parent.bottom
++        height: parent.height * 0.25
++        gradient: Gradient {
++            GradientStop { position: 0.0; color: "#00000000" }
++            GradientStop { position: 1.0; color: "#66000000" }
++        }
++    }
++}
 diff --git a/app/gui/PcView.qml b/app/gui/PcView.qml
-index 1b2e74d..611a351 100644
+index 1b2e74d..234969a 100644
 --- a/app/gui/PcView.qml
 +++ b/app/gui/PcView.qml
+@@ -18,7 +18,7 @@ CenteredGridView {
+     topMargin: 20
+     bottomMargin: 5
+     cellWidth: 310; cellHeight: 330;
+-    objectName: qsTr("Computers")
++    objectName: qsTr("Máy của tôi")
+ 
+     Component.onCompleted: {
+         // Don't show any highlighted item until interacting with them.
 @@ -63,7 +63,7 @@ CenteredGridView {
              errorDialog.text = qsTr("Unable to connect to the specified PC.")
  
@@ -579,7 +796,212 @@ index 1b2e74d..611a351 100644
              }
              else {
                  errorDialog.helpText = qsTr("Click the Help button for possible solutions.")
-@@ -228,7 +228,7 @@ CenteredGridView {
+@@ -99,6 +99,7 @@ CenteredGridView {
+             text: StreamingPreferences.enableMdns ? qsTr("Searching for compatible hosts on your local network...")
+                                                   : qsTr("Automatic PC discovery is disabled. Add your PC manually.")
+             font.pointSize: 20
++            color: "#B4C6E0"
+             verticalAlignment: Text.AlignVCenter
+             wrapMode: Text.Wrap
+         }
+@@ -106,33 +107,131 @@ CenteredGridView {
+ 
+     model: computerModel
+ 
++    // MâyXCloud: banner chào ở đầu trang
++    header: Item {
++        width: pcGrid.width
++        height: 118
++
++        Column {
++            x: pcGrid.horizontalMargin + 10
++            anchors.verticalCenter: parent.verticalCenter
++            anchors.verticalCenterOffset: -4
++            spacing: 6
++
++            Label {
++                text: qsTr("Chơi game PC mọi lúc, mọi nơi")
++                font.pointSize: 26
++                font.bold: true
++                color: "white"
++            }
++            Label {
++                text: pcGrid.count === 0 ? qsTr("Đang tìm máy MâyXCloud Gaming Server trong mạng của bạn…")
++                                          : qsTr("Chọn máy bên dưới và bấm CHƠI NGAY — hình ảnh, âm thanh và tay cầm được stream trực tiếp.")
++                font.pointSize: 11
++                color: "#8FA8C8"
++            }
++        }
++    }
++
+     delegate: NavigableItemDelegate {
+         width: 300; height: 320;
+         grid: pcGrid
+ 
+         property alias pcContextMenu : pcContextMenuLoader.item
+ 
++        id: pcCard
++        hoverEnabled: true
++        scale: (hovered || highlighted) ? 1.04 : 1.0
++        Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
++
++        // Trạng thái hiển thị
++        property bool isReady: model.online && model.paired
++        property color statusColor: model.statusUnknown ? "#8FA8C8"
++                                    : !model.online ? "#F87171"
++                                    : !model.paired ? "#FBBF24" : "#4ADE80"
++        property string statusText: model.statusUnknown ? qsTr("Đang kiểm tra…")
++                                    : !model.online ? qsTr("Ngoại tuyến")
++                                    : !model.paired ? qsTr("Chưa ghép đôi") : qsTr("Sẵn sàng")
++        property string actionText: model.statusUnknown ? qsTr("Vui lòng chờ")
++                                    : !model.online ? (model.wakeable ? qsTr("Bật máy") : qsTr("Tùy chọn"))
++                                    : !model.paired ? qsTr("Ghép đôi ngay") : qsTr("▶  CHƠI NGAY")
++
++        background: Item {
++            // Quầng sáng khi chọn / rê chuột
++            Rectangle {
++                anchors.fill: cardBody
++                anchors.margins: -7
++                radius: 31
++                color: "transparent"
++                border.width: 7
++                border.color: "#2229B6F6"
++                visible: pcCard.hovered || pcCard.highlighted
++            }
++            Rectangle {
++                id: cardBody
++                anchors.fill: parent
++                anchors.margins: 8
++                radius: 24
++                gradient: Gradient {
++                    GradientStop { position: 0.0; color: pcCard.isReady ? "#2E4A7FB8" : "#1E3A5A88" }
++                    GradientStop { position: 1.0; color: "#0F182C40" }
++                }
++                border.width: (pcCard.hovered || pcCard.highlighted) ? 2 : 1
++                border.color: (pcCard.hovered || pcCard.highlighted) ? "#29B6F6" : "#3392B4E0"
++            }
++        }
++
++        // Đèn trạng thái
++        Row {
++            x: 28
++            y: 28
++            spacing: 8
++            Rectangle {
++                id: statusDot
++                width: 12
++                height: 12
++                radius: 6
++                color: pcCard.statusColor
++                anchors.verticalCenter: parent.verticalCenter
++
++                SequentialAnimation on opacity {
++                    running: pcCard.isReady
++                    loops: Animation.Infinite
++                    NumberAnimation { to: 0.35; duration: 900; easing.type: Easing.InOutSine }
++                    NumberAnimation { to: 1.0; duration: 900; easing.type: Easing.InOutSine }
++                }
++            }
++            Label {
++                text: pcCard.statusText
++                font.pointSize: 11
++                font.bold: true
++                color: pcCard.statusColor
++                anchors.verticalCenter: parent.verticalCenter
++            }
++        }
++
+         Image {
+             id: pcIcon
+             anchors.horizontalCenter: parent.horizontalCenter
++            y: 58
++            opacity: model.online ? 1.0 : 0.45
+             source: "qrc:/res/desktop_windows-48px.svg"
+             sourceSize {
+-                width: 200
+-                height: 200
++                width: 140
++                height: 140
+             }
+         }
+ 
+         Image {
+-            // TODO: Tooltip
+             id: stateIcon
+             anchors.horizontalCenter: pcIcon.horizontalCenter
+             anchors.verticalCenter: pcIcon.verticalCenter
+-            anchors.verticalCenterOffset: !model.online ? -18 : -16
++            anchors.verticalCenterOffset: -10
+             visible: !model.statusUnknown && (!model.online || !model.paired)
+             source: !model.online ? "qrc:/res/warning_FILL1_wght300_GRAD200_opsz24.svg" : "qrc:/res/baseline-lock-24px.svg"
+             sourceSize {
+-                width: !model.online ? 75 : 70
+-                height: !model.online ? 75 : 70
++                width: 52
++                height: 52
+             }
+         }
+ 
+@@ -140,9 +239,9 @@ CenteredGridView {
+             id: statusUnknownSpinner
+             anchors.horizontalCenter: pcIcon.horizontalCenter
+             anchors.verticalCenter: pcIcon.verticalCenter
+-            anchors.verticalCenterOffset: -15
+-            width: 75
+-            height: 75
++            anchors.verticalCenterOffset: -10
++            width: 60
++            height: 60
+             visible: model.statusUnknown
+             running: visible
+         }
+@@ -150,16 +249,39 @@ CenteredGridView {
+         Label {
+             id: pcNameText
+             text: model.name
+-
+-            width: parent.width
+-            anchors.top: pcIcon.bottom
+-            anchors.bottom: parent.bottom
+-            font.pointSize: 30
++            x: 24
++            y: 196
++            width: parent.width - 48
++            height: 34
++            font.pointSize: 18
++            font.bold: true
++            color: "white"
+             horizontalAlignment: Text.AlignHCenter
+-            wrapMode: Text.Wrap
++            verticalAlignment: Text.AlignVCenter
+             elide: Text.ElideRight
+         }
+ 
++        // Nút hành động
++        Rectangle {
++            x: 28
++            y: parent.height - 74
++            width: parent.width - 56
++            height: 44
++            radius: 22
++            gradient: Gradient {
++                orientation: Gradient.Horizontal
++                GradientStop { position: 0.0; color: pcCard.isReady ? "#29B6F6" : "#4A5E80" }
++                GradientStop { position: 1.0; color: pcCard.isReady ? "#1565C0" : "#33466A" }
++            }
++            Label {
++                anchors.centerIn: parent
++                text: pcCard.actionText
++                font.pointSize: 12
++                font.bold: true
++                color: "white"
++            }
++        }
++
+         // Display a tooltip with the full name if it's truncated
+         ToolTip.text: model.name
+         ToolTip.delay: 1000
+@@ -228,7 +350,7 @@ CenteredGridView {
          onClicked: {
              if (model.online) {
                  if (!model.serverSupported) {
@@ -588,7 +1010,7 @@ index 1b2e74d..611a351 100644
                      errorDialog.helpText = ""
                      errorDialog.open()
                  }
-@@ -327,22 +327,22 @@ CenteredGridView {
+@@ -327,22 +449,22 @@ CenteredGridView {
          standardButtons: Dialog.Ok
  
          onAboutToShow: {
@@ -616,7 +1038,7 @@ index 1b2e74d..611a351 100644
                  imageSrc = "qrc:/res/baseline-error_outline-24px.svg"
              }
 diff --git a/app/gui/SettingsView.qml b/app/gui/SettingsView.qml
-index c119d15..1067eee 100644
+index c119d15..e9eba09 100644
 --- a/app/gui/SettingsView.qml
 +++ b/app/gui/SettingsView.qml
 @@ -8,65 +8,76 @@ import ComputerManager 1.0
@@ -764,7 +1186,7 @@ index c119d15..1067eee 100644
 -        spacing: 15
 +    Rectangle {
 +        anchors.fill: parent
-+        color: settingsRoot.mxNavy
++        color: "#CC0A1628"
 +    }
  
 -        GroupBox {
@@ -4432,7 +4854,7 @@ index d7c0c5d..d2f9e5f 100644
  
          // Re-enable GUI gamepad usage now
 diff --git a/app/gui/main.qml b/app/gui/main.qml
-index 606fda8..529fb3e 100644
+index 606fda8..ed30c99 100644
 --- a/app/gui/main.qml
 +++ b/app/gui/main.qml
 @@ -27,9 +27,8 @@ ApplicationWindow {
@@ -4447,7 +4869,73 @@ index 606fda8..529fb3e 100644
  
          SdlGamepadKeyNavigation.enable()
      }
-@@ -307,15 +306,15 @@ ApplicationWindow {
+@@ -241,12 +240,29 @@ ApplicationWindow {
+         }
+     }
+ 
++    // MâyXCloud: nền động toàn cửa sổ
++    background: MxBackground {}
++
+     header: ToolBar {
+         id: toolBar
+-        height: 60
++        height: 64
+         anchors.topMargin: 5
+         anchors.bottomMargin: 5
+ 
++        background: Rectangle {
++            gradient: Gradient {
++                GradientStop { position: 0.0; color: "#CC0A1730" }
++                GradientStop { position: 1.0; color: "#880A1730" }
++            }
++            Rectangle {
++                anchors.left: parent.left
++                anchors.right: parent.right
++                anchors.bottom: parent.bottom
++                height: 1
++                color: "#3329B6F6"
++            }
++        }
++
+         Label {
+             id: titleLabel
+             visible: toolBar.width > 700
+@@ -264,6 +280,34 @@ ApplicationWindow {
+             anchors.rightMargin: 10
+             anchors.fill: parent
+ 
++            // Thương hiệu MâyXCloud ở trang chủ
++            Row {
++                visible: stackView.depth === 1
++                spacing: 10
++                Layout.leftMargin: 6
++                Image {
++                    source: "qrc:/res/moonlight.svg"
++                    sourceSize.width: 40
++                    sourceSize.height: 40
++                    anchors.verticalCenter: parent.verticalCenter
++                }
++                Column {
++                    anchors.verticalCenter: parent.verticalCenter
++                    Label {
++                        text: "MâyXCloud"
++                        font.pointSize: 15
++                        font.bold: true
++                        color: "white"
++                    }
++                    Label {
++                        text: "GAMING"
++                        font.pointSize: 7
++                        font.letterSpacing: 4
++                        color: "#29B6F6"
++                    }
++                }
++            }
++
+             NavigableToolButton {
+                 // Only make the button visible if the user has navigated somewhere.
+                 visible: stackView.depth > 1
+@@ -307,15 +351,15 @@ ApplicationWindow {
                  visible: SystemProperties.hasBrowser &&
                           stackView.currentItem instanceof SettingsView
  
@@ -4466,7 +4954,7 @@ index 606fda8..529fb3e 100644
  
                  Keys.onDownPressed: {
                      stackView.currentItem.forceActiveFocus(Qt.TabFocus)
-@@ -371,14 +370,15 @@ ApplicationWindow {
+@@ -371,14 +415,15 @@ ApplicationWindow {
  
                  function updateAvailable(version, url)
                  {
@@ -4484,7 +4972,7 @@ index 606fda8..529fb3e 100644
                  }
  
                  Keys.onDownPressed: {
-@@ -456,7 +456,7 @@ ApplicationWindow {
+@@ -456,7 +501,7 @@ ApplicationWindow {
  
      ErrorMessageDialog {
          id: noHwDecoderDialog
@@ -4493,7 +4981,7 @@ index 606fda8..529fb3e 100644
                     "Your streaming performance may be severely degraded in this configuration.")
          helpText: qsTr("Click the Help button for more information on solving this problem.")
          helpUrl: "https://github.com/moonlight-stream/moonlight-docs/wiki/Fixing-Hardware-Decoding-Problems"
-@@ -465,7 +465,7 @@ ApplicationWindow {
+@@ -465,7 +510,7 @@ ApplicationWindow {
      NavigableMessageDialog {
          id: wow64Dialog
          standardButtons: Dialog.Ok | Dialog.Cancel
@@ -4502,7 +4990,7 @@ index 606fda8..529fb3e 100644
          onAccepted: {
              Qt.openUrlExternally("https://github.com/moonlight-stream/moonlight-qt/releases");
          }
-@@ -474,7 +474,7 @@ ApplicationWindow {
+@@ -474,7 +519,7 @@ ApplicationWindow {
      ErrorMessageDialog {
          id: unmappedGamepadDialog
          property string unmappedGamepads : ""
@@ -29084,6 +29572,18 @@ z8sGMzv{mE^2+g1^5_MkQE}dmIkribA0%p~i_CCDn03D4Ue4l76-2u2nfa5GnvW;ad
 z%bp@DOJroyKvv9#Qjj158pu+NWB?aRAO~&#e4ao@C>mIxjsRsKq?EEK5woNyCnxox
 bHRty~5;hchZoR{+00000NkvXXu0mjfssH!?
 
+diff --git a/app/qml.qrc b/app/qml.qrc
+index 5c2c369..a49d32d 100644
+--- a/app/qml.qrc
++++ b/app/qml.qrc
+@@ -18,6 +18,7 @@
+         <file>gui/NavigableMessageDialog.qml</file>
+         <file>gui/NavigableDialog.qml</file>
+         <file>gui/CenteredGridView.qml</file>
++        <file>gui/MxBackground.qml</file>
+         <file>gui/CliPair.qml</file>
+     </qresource>
+ </RCC>
 diff --git a/app/res/moonlight.svg b/app/res/moonlight.svg
 index b16b172..ade6954 100644
 --- a/app/res/moonlight.svg
@@ -29117,6 +29617,61 @@ index b16b172..ade6954 100644
 +  <circle cx="156" cy="142" r="6.5" fill="#FFFFFF"/>
 +  <circle cx="168" cy="154" r="6.5" fill="#29B6F6"/>
 +</svg>
+diff --git a/app/res/mx-cloud.svg b/app/res/mx-cloud.svg
+new file mode 100644
+index 0000000..6e82835
+--- /dev/null
++++ b/app/res/mx-cloud.svg
+@@ -0,0 +1,3 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 128" width="256" height="128">
++  <path fill="#FFFFFF" d="M60 118 C28 118 12 98 12 76 C12 54 30 38 52 38 C58 14 82 0 108 0 C136 0 158 16 166 40 C192 40 218 58 218 82 C218 104 202 118 178 118 Z"/>
++</svg>
+diff --git a/app/res/mx-orb-blue.svg b/app/res/mx-orb-blue.svg
+new file mode 100644
+index 0000000..beb1369
+--- /dev/null
++++ b/app/res/mx-orb-blue.svg
+@@ -0,0 +1,10 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
++  <defs>
++    <radialGradient id="g" cx="50%" cy="50%" r="50%">
++      <stop offset="0" stop-color="#29B6F6" stop-opacity="0.85"/>
++      <stop offset="0.5" stop-color="#1E88E5" stop-opacity="0.32"/>
++      <stop offset="1" stop-color="#1565C0" stop-opacity="0"/>
++    </radialGradient>
++  </defs>
++  <circle cx="200" cy="200" r="200" fill="url(#g)"/>
++</svg>
+diff --git a/app/res/mx-orb-violet.svg b/app/res/mx-orb-violet.svg
+new file mode 100644
+index 0000000..4c457a0
+--- /dev/null
++++ b/app/res/mx-orb-violet.svg
+@@ -0,0 +1,10 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
++  <defs>
++    <radialGradient id="g" cx="50%" cy="50%" r="50%">
++      <stop offset="0" stop-color="#7C4DFF" stop-opacity="0.85"/>
++      <stop offset="0.5" stop-color="#5E35B1" stop-opacity="0.32"/>
++      <stop offset="1" stop-color="#311B92" stop-opacity="0"/>
++    </radialGradient>
++  </defs>
++  <circle cx="200" cy="200" r="200" fill="url(#g)"/>
++</svg>
+diff --git a/app/resources.qrc b/app/resources.qrc
+index 04b71ed..b6d99ae 100644
+--- a/app/resources.qrc
++++ b/app/resources.qrc
+@@ -2,6 +2,9 @@
+     <qresource prefix="/">
+         <file>res/ic_videogame_asset_white_48px.svg</file>
+         <file>res/desktop_windows-48px.svg</file>
++        <file>res/mx-orb-blue.svg</file>
++        <file>res/mx-orb-violet.svg</file>
++        <file>res/mx-cloud.svg</file>
+         <file>res/ic_add_to_queue_white_48px.svg</file>
+         <file>res/baseline-lock-24px.svg</file>
+         <file>res/play_arrow_FILL1_wght700_GRAD200_opsz48.svg</file>
 diff --git a/app/settings/streamingpreferences.cpp b/app/settings/streamingpreferences.cpp
 index 6d143af..b24c3e8 100644
 --- a/app/settings/streamingpreferences.cpp

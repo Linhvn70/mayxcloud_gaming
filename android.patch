@@ -2593,6 +2593,116 @@ z6f{Uhck|zHPJdj3YjF==9Nm@QyCZ*=&wo4cG7Ra!SK$C$5HbzuDDMV&4Nx0UPyEKS
 z5rX(Ne*7Lc0QZm~f+;>+WVGd=s!1I8xk=CWczOBr|8yZO#?7%|Z2$lO07*qoM6N<$
 Ef`%eO<NyEw
 
+diff --git a/app/src/main/res/drawable/mx_bg.xml b/app/src/main/res/drawable/mx_bg.xml
+new file mode 100644
+index 0000000..89360ea
+--- /dev/null
++++ b/app/src/main/res/drawable/mx_bg.xml
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++    <gradient
++        android:angle="270"
++        android:startColor="#0C2C60"
++        android:centerColor="#0A1A3D"
++        android:endColor="#060D20"
++        android:type="linear"/>
++</shape>
+diff --git a/app/src/main/res/drawable/mx_card.xml b/app/src/main/res/drawable/mx_card.xml
+new file mode 100644
+index 0000000..867fbbc
+--- /dev/null
++++ b/app/src/main/res/drawable/mx_card.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++    <gradient
++        android:angle="315"
++        android:startColor="#2A3F73"
++        android:endColor="#122244"
++        android:type="linear"/>
++    <corners android:radius="22dp"/>
++    <stroke android:width="1dp" android:color="#5529B6F6"/>
++</shape>
+diff --git a/app/src/main/res/layout/activity_app_view.xml b/app/src/main/res/layout/activity_app_view.xml
+index 37acf1e..57654bd 100644
+--- a/app/src/main/res/layout/activity_app_view.xml
++++ b/app/src/main/res/layout/activity_app_view.xml
+@@ -26,6 +26,8 @@
+         android:paddingTop="5dp"
+         android:paddingBottom="5dp"
+         android:preferKeepClear="true"
+-        android:textSize="28sp"/>
++        android:textColor="#FFFFFF"
++        android:textStyle="bold"
++        android:textSize="24sp"/>
+ 
+ </RelativeLayout>
+\ No newline at end of file
+diff --git a/app/src/main/res/layout/activity_pc_view.xml b/app/src/main/res/layout/activity_pc_view.xml
+index 62b2b40..42491d5 100644
+--- a/app/src/main/res/layout/activity_pc_view.xml
++++ b/app/src/main/res/layout/activity_pc_view.xml
+@@ -47,6 +47,19 @@
+ 
+     </RelativeLayout>
+ 
++    <TextView
++        android:id="@+id/mxBrand"
++        android:layout_width="wrap_content"
++        android:layout_height="65dp"
++        android:layout_alignParentTop="true"
++        android:layout_centerHorizontal="true"
++        android:gravity="center"
++        android:text="@string/mx_brand"
++        android:textColor="#29B6F6"
++        android:textStyle="bold"
++        android:textSize="20sp"
++        android:letterSpacing="0.08"/>
++
+     <ImageButton
+         android:id="@+id/settingsButton"
+         android:layout_width="70dp"
+diff --git a/app/src/main/res/layout/app_grid_item.xml b/app/src/main/res/layout/app_grid_item.xml
+index 3e40450..ea1315b 100644
+--- a/app/src/main/res/layout/app_grid_item.xml
++++ b/app/src/main/res/layout/app_grid_item.xml
+@@ -2,7 +2,8 @@
+ <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="150dp"
+     android:layout_height="200dp"
+-    android:padding="10dp">
++    android:background="@drawable/mx_card"
++    android:padding="8dp">
+     <ImageView
+         android:id="@+id/grid_image"
+         android:cropToPadding="false"
+diff --git a/app/src/main/res/layout/pc_grid_item.xml b/app/src/main/res/layout/pc_grid_item.xml
+index 4569dc8..6122e08 100644
+--- a/app/src/main/res/layout/pc_grid_item.xml
++++ b/app/src/main/res/layout/pc_grid_item.xml
+@@ -2,7 +2,9 @@
+ <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="wrap_content"
+     android:layout_height="wrap_content"
+-    android:padding="20dp">
++    android:layout_margin="8dp"
++    android:background="@drawable/mx_card"
++    android:padding="16dp">
+     <RelativeLayout
+         android:id="@+id/grid_image_layout"
+         android:layout_width="wrap_content"
+@@ -37,6 +39,8 @@
+         android:layout_marginTop="10dp"
+         android:layout_centerHorizontal="true"
+         android:gravity="center"
+-        android:textSize="18sp" >
++        android:textStyle="bold"
++        android:textColor="#FFFFFF"
++        android:textSize="17sp" >
+     </TextView>
+ </RelativeLayout>
+\ No newline at end of file
 diff --git a/app/src/main/res/mipmap-hdpi/ic_launcher.png b/app/src/main/res/mipmap-hdpi/ic_launcher.png
 index ee146e882e4e25bee21a0a3bc12c82b0ce532f0d..7680ec27fbdb4117e3f2e5ac816c33f189010b48 100644
 GIT binary patch
@@ -8007,7 +8117,7 @@ index 48dee59..44eb844 100644
  \n
  \nСпробуйте вимкнути режим HDR, змінити роздільну здатність потокового відео або змінити роздільну здатність дисплея головного комп\'ютера.</string>
 diff --git a/app/src/main/res/values-v21/styles.xml b/app/src/main/res/values-v21/styles.xml
-index 56d50e0..d78ae78 100644
+index 56d50e0..a25acf8 100644
 --- a/app/src/main/res/values-v21/styles.xml
 +++ b/app/src/main/res/values-v21/styles.xml
 @@ -7,8 +7,13 @@
@@ -8022,12 +8132,12 @@ index 56d50e0..d78ae78 100644
 +        <item name="android:colorPrimaryDark">#0A1628</item>
 +        <item name="android:colorAccent">#29B6F6</item>
 +        <item name="android:colorBackground">#0A1628</item>
-+        <item name="android:windowBackground">#0A1628</item>
++        <item name="android:windowBackground">@drawable/mx_bg</item>
      </style>
  
  </resources>
 diff --git a/app/src/main/res/values-v29/styles.xml b/app/src/main/res/values-v29/styles.xml
-index ec435e5..b287613 100644
+index ec435e5..4fc0b8c 100644
 --- a/app/src/main/res/values-v29/styles.xml
 +++ b/app/src/main/res/values-v29/styles.xml
 @@ -4,5 +4,9 @@
@@ -8037,7 +8147,7 @@ index ec435e5..b287613 100644
 +        <item name="android:colorPrimary">#0B3D91</item>
 +        <item name="android:colorAccent">#29B6F6</item>
 +        <item name="android:colorBackground">#0A1628</item>
-+        <item name="android:windowBackground">#0A1628</item>
++        <item name="android:windowBackground">@drawable/mx_bg</item>
      </style>
  </resources>
 \ No newline at end of file
@@ -8266,12 +8376,13 @@ index edbfd3a..1fe5097 100644
 \ No newline at end of file
 diff --git a/app/src/main/res/values/mx_presets.xml b/app/src/main/res/values/mx_presets.xml
 new file mode 100644
-index 0000000..9ec3fea
+index 0000000..43ea00e
 --- /dev/null
 +++ b/app/src/main/res/values/mx_presets.xml
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,18 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
++    <string name="mx_brand">MâyXCloud Gaming</string>
 +    <string-array name="mx_preset_names">
 +        <item>Tiết kiệm · 720p · 60 FPS · 10 Mbps</item>
 +        <item>Cân bằng · 1080p · 60 FPS · 20 Mbps</item>
