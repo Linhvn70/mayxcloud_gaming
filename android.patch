@@ -1956,10 +1956,25 @@ index 91e313f..591d34a 100644
          if (obj.details.state == ComputerDetails.State.ONLINE) {
              txtView.setAlpha(1.0f);
 diff --git a/app/src/main/java/com/limelight/preferences/StreamSettings.java b/app/src/main/java/com/limelight/preferences/StreamSettings.java
-index 7070104..c8c49fd 100644
+index 7070104..2930282 100644
 --- a/app/src/main/java/com/limelight/preferences/StreamSettings.java
 +++ b/app/src/main/java/com/limelight/preferences/StreamSettings.java
-@@ -277,6 +277,24 @@ public class StreamSettings extends Activity {
+@@ -267,6 +267,14 @@ public class StreamSettings extends Activity {
+         public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+             View view = super.onCreateView(inflater, container, savedInstanceState);
+             UiHelper.applyStatusBarPadding(view);
++            // MâyXCloud: bỏ đường kẻ, để thẻ bo góc tự tách các mục
++            android.widget.ListView mxList = view.findViewById(android.R.id.list);
++            if (mxList != null) {
++                mxList.setDivider(null);
++                mxList.setDividerHeight(0);
++                mxList.setClipToPadding(false);
++                mxList.setPadding(0, 0, 0, 40);
++            }
+             return view;
+         }
+ 
+@@ -277,6 +285,24 @@ public class StreamSettings extends Activity {
              addPreferencesFromResource(R.xml.preferences);
              PreferenceScreen screen = getPreferenceScreen();
  
@@ -2680,6 +2695,18 @@ index 0000000..3edbcf3
 +    <gradient android:angle="0" android:startColor="#CC0B3D91" android:endColor="#CC1565C0"/>
 +    <corners android:bottomLeftRadius="28dp" android:bottomRightRadius="28dp"/>
 +</shape>
+diff --git a/app/src/main/res/drawable/mx_input.xml b/app/src/main/res/drawable/mx_input.xml
+new file mode 100644
+index 0000000..a4139dc
+--- /dev/null
++++ b/app/src/main/res/drawable/mx_input.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++    <solid android:color="#CC060D20"/>
++    <corners android:radius="16dp"/>
++    <stroke android:width="1dp" android:color="#8029B6F6"/>
++</shape>
 diff --git a/app/src/main/res/drawable/mx_pill.xml b/app/src/main/res/drawable/mx_pill.xml
 new file mode 100644
 index 0000000..137530a
@@ -2702,6 +2729,127 @@ index 0000000..0f21112
 +    <gradient android:angle="90" android:startColor="#EE050B1A" android:endColor="#00050B1A"/>
 +    <corners android:bottomLeftRadius="18dp" android:bottomRightRadius="18dp"/>
 +</shape>
+diff --git a/app/src/main/res/layout/activity_add_computer_manually.xml b/app/src/main/res/layout/activity_add_computer_manually.xml
+index 80b921d..f35e41e 100644
+--- a/app/src/main/res/layout/activity_add_computer_manually.xml
++++ b/app/src/main/res/layout/activity_add_computer_manually.xml
+@@ -2,50 +2,73 @@
+     xmlns:tools="http://schemas.android.com/tools"
+     android:layout_width="fill_parent"
+     android:layout_height="fill_parent"
+-    android:paddingBottom="@dimen/activity_vertical_margin"
+-    android:paddingLeft="@dimen/activity_horizontal_margin"
+-    android:paddingRight="@dimen/activity_horizontal_margin"
+-    android:paddingTop="@dimen/activity_vertical_margin"
++    android:padding="20dp"
+     tools:context=".preferences.AddComputerManually" >
+ 
+-    <TextView
+-        android:id="@+id/manuallyAddPcText"
+-        android:text="@string/title_add_pc"
+-        android:layout_width="wrap_content"
++    <LinearLayout
++        android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:preferKeepClear="true"
+-        android:layout_centerHorizontal="true"
+-        android:textAppearance="?android:attr/textAppearanceLarge"
+-        android:layout_alignParentTop="true"/>
+-
+-    <EditText
+-        android:id="@+id/hostTextView"
+-        android:layout_width="wrap_content"
+-        android:layout_height="wrap_content"
+-        android:layout_below="@+id/manuallyAddPcText"
+-        android:layout_toLeftOf="@+id/addPcButton"
+-        android:layout_toStartOf="@+id/addPcButton"
+-        android:layout_marginTop="25dp"
+-        android:layout_alignParentLeft="true"
+-        android:layout_alignParentStart="true"
+-        android:ems="10"
+-        android:singleLine="true"
+-        android:preferKeepClear="true"
+-        android:inputType="textNoSuggestions"
+-        android:hint="@string/ip_hint" >
+-        
+-        <requestFocus />
+-    </EditText>
+-
+-    <Button
+-        android:id="@+id/addPcButton"
+-        android:layout_width="wrap_content"
+-        android:layout_height="wrap_content"
+-        android:layout_marginTop="25dp"
+-        android:layout_below="@+id/manuallyAddPcText"
+-        android:layout_alignParentRight="true"
+-        android:layout_alignParentEnd="true"
+-        android:preferKeepClear="true"
+-        android:text="@android:string/ok"/>
+-	
++        android:layout_centerVertical="true"
++        android:background="@drawable/mx_card"
++        android:gravity="center_horizontal"
++        android:orientation="vertical"
++        android:padding="26dp">
++
++        <ImageView
++            android:layout_width="84dp"
++            android:layout_height="84dp"
++            android:src="@mipmap/ic_launcher"/>
++
++        <TextView
++            android:id="@+id/manuallyAddPcText"
++            android:text="@string/title_add_pc"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="14dp"
++            android:preferKeepClear="true"
++            android:textColor="#FFFFFF"
++            android:textStyle="bold"
++            android:textSize="22sp"/>
++
++        <TextView
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="6dp"
++            android:gravity="center"
++            android:text="@string/mx_add_sub"
++            android:textColor="#B4C6E0"
++            android:textSize="14sp"/>
++
++        <EditText
++            android:id="@+id/hostTextView"
++            android:layout_width="match_parent"
++            android:layout_height="56dp"
++            android:layout_marginTop="22dp"
++            android:background="@drawable/mx_input"
++            android:paddingLeft="18dp"
++            android:paddingRight="18dp"
++            android:singleLine="true"
++            android:preferKeepClear="true"
++            android:inputType="textNoSuggestions"
++            android:textColor="#FFFFFF"
++            android:textColorHint="#6F86AA"
++            android:textSize="17sp"
++            android:hint="@string/ip_hint" >
++
++            <requestFocus />
++        </EditText>
++
++        <Button
++            android:id="@+id/addPcButton"
++            android:layout_width="match_parent"
++            android:layout_height="54dp"
++            android:layout_marginTop="16dp"
++            android:background="@drawable/mx_pill"
++            android:preferKeepClear="true"
++            android:text="@string/mx_add_btn"
++            android:textColor="#FFFFFF"
++            android:textStyle="bold"
++            android:textSize="16sp"/>
++    </LinearLayout>
++
+ </RelativeLayout>
 diff --git a/app/src/main/res/layout/activity_app_view.xml b/app/src/main/res/layout/activity_app_view.xml
 index 37acf1e..57654bd 100644
 --- a/app/src/main/res/layout/activity_app_view.xml
@@ -2975,6 +3123,87 @@ index 3e40450..95bcb44 100644
 +        android:layout_height="38dp">
 +    </ImageView>
 +</RelativeLayout>
+diff --git a/app/src/main/res/layout/mx_pref_category.xml b/app/src/main/res/layout/mx_pref_category.xml
+new file mode 100644
+index 0000000..1c7f954
+--- /dev/null
++++ b/app/src/main/res/layout/mx_pref_category.xml
+@@ -0,0 +1,25 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:gravity="center_vertical"
++    android:orientation="horizontal"
++    android:paddingLeft="20dp"
++    android:paddingRight="20dp"
++    android:paddingTop="26dp"
++    android:paddingBottom="6dp">
++    <View
++        android:layout_width="4dp"
++        android:layout_height="18dp"
++        android:layout_marginRight="10dp"
++        android:background="@drawable/mx_pill"/>
++    <TextView
++        android:id="@android:id/title"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAllCaps="true"
++        android:letterSpacing="0.12"
++        android:textColor="#29B6F6"
++        android:textStyle="bold"
++        android:textSize="13sp"/>
++</LinearLayout>
+diff --git a/app/src/main/res/layout/mx_pref_item.xml b/app/src/main/res/layout/mx_pref_item.xml
+new file mode 100644
+index 0000000..883bddb
+--- /dev/null
++++ b/app/src/main/res/layout/mx_pref_item.xml
+@@ -0,0 +1,44 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:layout_marginLeft="14dp"
++    android:layout_marginRight="14dp"
++    android:layout_marginTop="5dp"
++    android:layout_marginBottom="5dp"
++    android:background="@drawable/mx_card"
++    android:gravity="center_vertical"
++    android:minHeight="64dp"
++    android:orientation="horizontal"
++    android:paddingLeft="18dp"
++    android:paddingRight="14dp"
++    android:paddingTop="12dp"
++    android:paddingBottom="12dp">
++    <LinearLayout
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:orientation="vertical">
++        <TextView
++            android:id="@android:id/title"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:textColor="#FFFFFF"
++            android:textStyle="bold"
++            android:textSize="16sp"/>
++        <TextView
++            android:id="@android:id/summary"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="3dp"
++            android:textColor="#B4C6E0"
++            android:textSize="13sp"/>
++    </LinearLayout>
++    <LinearLayout
++        android:id="@android:id/widget_frame"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:layout_marginLeft="10dp"
++        android:gravity="center_vertical"
++        android:orientation="vertical"/>
++</LinearLayout>
 diff --git a/app/src/main/res/layout/pc_grid_item.xml b/app/src/main/res/layout/pc_grid_item.xml
 index 4569dc8..d377e06 100644
 --- a/app/src/main/res/layout/pc_grid_item.xml
@@ -8777,10 +9006,10 @@ index edbfd3a..1fe5097 100644
 \ No newline at end of file
 diff --git a/app/src/main/res/values/mx_presets.xml b/app/src/main/res/values/mx_presets.xml
 new file mode 100644
-index 0000000..086a42f
+index 0000000..d80aa0b
 --- /dev/null
 +++ b/app/src/main/res/values/mx_presets.xml
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="mx_brand">MâyXCloud Gaming</string>
@@ -8791,6 +9020,8 @@ index 0000000..086a42f
 +    <string name="mx_act_play">▶  CHƠI</string>
 +    <string name="mx_act_pair">GHÉP ĐÔI</string>
 +    <string name="mx_act_wait">CHỜ</string>
++    <string name="mx_add_sub">Nhập địa chỉ IP của PC hoặc Cloud PC đang chạy MâyXCloud Gaming Server.</string>
++    <string name="mx_add_btn">KẾT NỐI</string>
 +    <string name="mx_brand_top">MâyXCloud</string>
 +    <string name="mx_brand_sub">GAMING</string>
 +    <string name="mx_searching_title">Đang tìm máy chơi game…</string>
@@ -8892,20 +9123,345 @@ index b20e8be..5422b8b 100644
 +    <string name="mx_support_title">MâyXCloud Gaming</string>
  </resources>
 diff --git a/app/src/main/res/xml/preferences.xml b/app/src/main/res/xml/preferences.xml
-index 5b09082..2ac8be4 100644
+index 5b09082..482fb25 100644
 --- a/app/src/main/res/xml/preferences.xml
 +++ b/app/src/main/res/xml/preferences.xml
-@@ -4,6 +4,13 @@
+@@ -2,9 +2,19 @@
+ <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:seekbar="http://schemas.moonlight-stream.com/apk/res/seekbar">
  
-     <PreferenceCategory android:title="@string/category_basic_settings"
+-    <PreferenceCategory android:title="@string/category_basic_settings"
++    <PreferenceCategory
++        android:layout="@layout/mx_pref_category" android:title="@string/category_basic_settings"
          android:key="category_basic_settings">
-+        <ListPreference
+         <ListPreference
++        android:layout="@layout/mx_pref_item"
 +            android:key="list_preset"
 +            android:persistent="false"
 +            android:title="@string/title_preset_list"
 +            android:summary="@string/summary_preset_list"
 +            android:entries="@array/mx_preset_names"
 +            android:entryValues="@array/mx_preset_values" />
-         <ListPreference
++        <ListPreference
++        android:layout="@layout/mx_pref_item"
              android:key="list_resolution"
              android:title="@string/title_resolution_list"
+             android:summary="@string/summary_resolution_list"
+@@ -12,6 +22,7 @@
+             android:entryValues="@array/resolution_values"
+             android:defaultValue="1280x720" />
+         <ListPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="list_fps"
+             android:title="@string/title_fps_list"
+             android:summary="@string/summary_fps_list"
+@@ -19,6 +30,7 @@
+             android:entryValues="@array/fps_values"
+             android:defaultValue="60" />
+         <com.limelight.preferences.SeekBarPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="seekbar_bitrate_kbps"
+             android:dialogMessage="@string/summary_seekbar_bitrate"
+             seekbar:min="500"
+@@ -30,6 +42,7 @@
+             android:text="@string/suffix_seekbar_bitrate_mbps"
+             android:title="@string/title_seekbar_bitrate" />
+         <ListPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="frame_pacing"
+             android:title="@string/title_frame_pacing"
+             android:entries="@array/video_frame_pacing_names"
+@@ -37,12 +50,15 @@
+             android:summary="@string/summary_frame_pacing"
+             android:defaultValue="latency" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_stretch_video"
+             android:title="@string/title_checkbox_stretch_video"
+             android:defaultValue="false" />
+     </PreferenceCategory>
+-    <PreferenceCategory android:title="@string/category_audio_settings">
++    <PreferenceCategory
++        android:layout="@layout/mx_pref_category" android:title="@string/category_audio_settings">
+         <ListPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="list_audio_config"
+             android:title="@string/title_audio_config_list"
+             android:summary="@string/summary_audio_config_list"
+@@ -50,14 +66,17 @@
+             android:entryValues="@array/audio_config_values"
+             android:defaultValue="2" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_enable_audiofx"
+             android:title="@string/title_checkbox_enable_audiofx"
+             android:summary="@string/summary_checkbox_enable_audiofx"
+             android:defaultValue="false" />
+     </PreferenceCategory>
+-    <PreferenceCategory android:title="@string/category_gamepad_settings"
++    <PreferenceCategory
++        android:layout="@layout/mx_pref_category" android:title="@string/category_gamepad_settings"
+         android:key="category_gamepad_settings">
+         <com.limelight.preferences.SeekBarPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="seekbar_deadzone"
+             android:defaultValue="7"
+             android:max="20"
+@@ -65,27 +84,32 @@
+             android:text="@string/suffix_seekbar_deadzone"
+             android:title="@string/title_seekbar_deadzone"/>
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_multi_controller"
+             android:title="@string/title_checkbox_multi_controller"
+             android:summary="@string/summary_checkbox_multi_controller"
+             android:defaultValue="true" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_usb_driver"
+             android:title="@string/title_checkbox_xb1_driver"
+             android:summary="@string/summary_checkbox_xb1_driver"
+             android:defaultValue="true" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_usb_bind_all"
+             android:dependency="checkbox_usb_driver"
+             android:title="@string/title_checkbox_usb_bind_all"
+             android:summary="@string/summary_checkbox_usb_bind_all"
+             android:defaultValue="false" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_mouse_emulation"
+             android:title="@string/title_checkbox_mouse_emulation"
+             android:summary="@string/summary_checkbox_mouse_emulation"
+             android:defaultValue="true" />
+         <ListPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="analog_scrolling"
+             android:dependency="checkbox_mouse_emulation"
+             android:title="@string/title_analog_scrolling"
+@@ -94,11 +118,13 @@
+             android:entryValues="@array/analog_scrolling_values"
+             android:defaultValue="right" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_vibrate_fallback"
+             android:title="@string/title_checkbox_vibrate_fallback"
+             android:summary="@string/summary_checkbox_vibrate_fallback"
+             android:defaultValue="false" />
+         <com.limelight.preferences.SeekBarPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="seekbar_vibrate_fallback_strength"
+             android:dependency="checkbox_vibrate_fallback"
+             android:defaultValue="100"
+@@ -107,64 +133,77 @@
+             android:text="@string/suffix_seekbar_vibrate_fallback_strength"
+             android:title="@string/title_seekbar_vibrate_fallback_strength"/>
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_flip_face_buttons"
+             android:title="@string/title_checkbox_flip_face_buttons"
+             android:summary="@string/summary_checkbox_flip_face_buttons"
+             android:defaultValue="false" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_gamepad_touchpad_as_mouse"
+             android:title="@string/title_checkbox_gamepad_touchpad_as_mouse"
+             android:summary="@string/summary_checkbox_gamepad_touchpad_as_mouse"
+             android:defaultValue="false" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_gamepad_motion_sensors"
+             android:title="@string/title_checkbox_gamepad_motion_sensors"
+             android:summary="@string/summary_checkbox_gamepad_motion_sensors"
+             android:defaultValue="true" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_gamepad_motion_fallback"
+             android:title="@string/title_checkbox_gamepad_motion_fallback"
+             android:summary="@string/summary_checkbox_gamepad_motion_fallback"
+             android:defaultValue="false" />
+     </PreferenceCategory>
+-    <PreferenceCategory android:title="@string/category_input_settings"
++    <PreferenceCategory
++        android:layout="@layout/mx_pref_category" android:title="@string/category_input_settings"
+         android:key="category_input_settings">
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_touchscreen_trackpad"
+             android:title="@string/title_checkbox_touchscreen_trackpad"
+             android:summary="@string/summary_checkbox_touchscreen_trackpad"
+             android:defaultValue="true" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_mouse_nav_buttons"
+             android:title="@string/title_checkbox_mouse_nav_buttons"
+             android:summary="@string/summary_checkbox_mouse_nav_buttons"
+             android:defaultValue="false" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_absolute_mouse_mode"
+             android:title="@string/title_checkbox_absolute_mouse_mode"
+             android:summary="@string/summary_checkbox_absolute_mouse_mode"
+             android:defaultValue="false" />
+     </PreferenceCategory>
+-    <PreferenceCategory android:title="@string/category_on_screen_controls_settings"
++    <PreferenceCategory
++        android:layout="@layout/mx_pref_category" android:title="@string/category_on_screen_controls_settings"
+         android:key="category_onscreen_controls">
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:defaultValue="false"
+             android:key="checkbox_show_onscreen_controls"
+             android:summary="@string/summary_checkbox_show_onscreen_controls"
+             android:title="@string/title_checkbox_show_onscreen_controls" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_vibrate_osc"
+             android:dependency="checkbox_show_onscreen_controls"
+             android:title="@string/title_checkbox_vibrate_osc"
+             android:summary="@string/summary_checkbox_vibrate_osc"
+             android:defaultValue="true" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:defaultValue="false"
+             android:dependency="checkbox_show_onscreen_controls"
+             android:key="checkbox_only_show_L3R3"
+             android:summary="@string/summary_only_l3r3"
+             android:title="@string/title_only_l3r3" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+             android:defaultValue="true"
+@@ -173,6 +212,7 @@
+             android:summary="@string/summary_show_guide_button"
+             android:title="@string/title_show_guide_button" />
+         <com.limelight.preferences.SeekBarPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="seekbar_osc_opacity"
+             android:dependency="checkbox_show_onscreen_controls"
+             android:dialogMessage="@string/summary_osc_opacity"
+@@ -184,6 +224,7 @@
+             android:text="@string/suffix_osc_opacity"
+             android:title="@string/dialog_title_osc_opacity" />
+         <com.limelight.preferences.ConfirmDeleteOscPreference
++        android:layout="@layout/mx_pref_item"
+             android:title="@string/title_reset_osc"
+             android:summary="@string/summary_reset_osc"
+             android:dialogTitle="@string/dialog_title_reset_osc"
+@@ -193,26 +234,32 @@
+             />
+ 
+     </PreferenceCategory>
+-    <PreferenceCategory android:title="@string/category_host_settings">
++    <PreferenceCategory
++        android:layout="@layout/mx_pref_category" android:title="@string/category_host_settings">
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_enable_sops"
+             android:title="@string/title_checkbox_enable_sops"
+             android:summary="@string/summary_checkbox_enable_sops"
+             android:defaultValue="true" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_host_audio"
+             android:title="@string/title_checkbox_host_audio"
+             android:summary="@string/summary_checkbox_host_audio"
+             android:defaultValue="false" />
+     </PreferenceCategory>
+-    <PreferenceCategory android:title="@string/category_ui_settings"
++    <PreferenceCategory
++        android:layout="@layout/mx_pref_category" android:title="@string/category_ui_settings"
+         android:key="category_ui_settings">
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_enable_pip"
+             android:title="@string/title_checkbox_enable_pip"
+             android:summary="@string/summary_checkbox_enable_pip"
+             android:defaultValue="false" />
+         <com.limelight.preferences.LanguagePreference
++        android:layout="@layout/mx_pref_item"
+             android:key="list_languages"
+             android:title="@string/title_language_list"
+             android:entries="@array/language_names"
+@@ -220,28 +267,34 @@
+             android:summary="@string/summary_language_list"
+             android:defaultValue="default" />
+         <com.limelight.preferences.SmallIconCheckboxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_small_icon_mode"
+             android:title="@string/title_checkbox_small_icon_mode"
+             android:summary="@string/summary_checkbox_small_icon_mode" />
+     </PreferenceCategory>
+-    <PreferenceCategory android:title="@string/category_advanced_settings"
++    <PreferenceCategory
++        android:layout="@layout/mx_pref_category" android:title="@string/category_advanced_settings"
+         android:key="category_advanced_settings">
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_unlock_fps"
+             android:title="@string/title_unlock_fps"
+             android:summary="@string/summary_unlock_fps"
+             android:defaultValue="false" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_reduce_refresh_rate"
+             android:title="@string/title_checkbox_reduce_refresh_rate"
+             android:summary="@string/summary_checkbox_reduce_refresh_rate"
+             android:defaultValue="false" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_disable_warnings"
+             android:title="@string/title_checkbox_disable_warnings"
+             android:summary="@string/summary_checkbox_disable_warnings"
+             android:defaultValue="false" />
+         <ListPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="video_format"
+             android:title="@string/title_video_format"
+             android:entries="@array/video_format_names"
+@@ -249,21 +302,25 @@
+             android:summary="@string/summary_video_format"
+             android:defaultValue="auto" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_enable_hdr"
+             android:title="@string/title_enable_hdr"
+             android:summary="@string/summary_enable_hdr"
+             android:defaultValue="false" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_full_range"
+             android:title="@string/title_full_range"
+             android:summary="@string/summary_full_range"
+             android:defaultValue="false" />
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_enable_perf_overlay"
+             android:title="@string/title_enable_perf_overlay"
+             android:summary="@string/summary_enable_perf_overlay"
+             android:defaultValue="false"/>
+         <CheckBoxPreference
++        android:layout="@layout/mx_pref_item"
+             android:key="checkbox_enable_post_stream_toast"
+             android:title="@string/title_enable_post_stream_toast"
+             android:summary="@string/summary_enable_post_stream_toast"
+@@ -272,14 +329,17 @@
+     <!--PreferenceCategory android:title="@string/category_help"
+         android:key="category_help">
+         <com.limelight.preferences.WebLauncherPreference
++        android:layout="@layout/mx_pref_item"
+             android:title="@string/title_setup_guide"
+             android:summary="@string/summary_setup_guide"
+             url="https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide"/>
+         <com.limelight.preferences.WebLauncherPreference
++        android:layout="@layout/mx_pref_item"
+             android:title="@string/title_troubleshooting"
+             android:summary="@string/summary_troubleshooting"
+             url="https://github.com/moonlight-stream/moonlight-docs/wiki/Troubleshooting"/>
+         <com.limelight.preferences.WebLauncherPreference
++        android:layout="@layout/mx_pref_item"
+             android:title="@string/title_privacy_policy"
+             android:summary="@string/summary_privacy_policy"
+             url="https://moonlight-stream.org/privacy.html"/>
