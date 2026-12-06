@@ -44,11 +44,12 @@ jobs:
 
       - name: Cai Android SDK / NDK
         run: |
-          set -e
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKM" --licenses >/dev/null || true
-          "$SDKM" "platforms;android-37" "ndk;29.0.14206865" "build-tools;36.0.0" >/dev/null || \
-            "$SDKM" "platforms;android-37" "ndk;29.0.14206865"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" "ndk;29.0.14206865" "platform-tools" || true
+          # Goi platform moi (android-37) se duoc Gradle tu tai khi build
+          "$SDKM" "platforms;android-37.0" > /dev/null 2>&1 || true
+          ls "$ANDROID_HOME/ndk" || true
 
       - name: Build APK
         working-directory: src
