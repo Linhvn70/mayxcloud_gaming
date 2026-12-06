@@ -42,7 +42,7 @@ jobs:
 
       - name: Nen source
         run: |
-          tar -czf client-src.tgz src
+          find src -xtype l -delete; tar -chzf client-src.tgz src
           ls -la client-src.tgz
 
       - uses: actions/upload-artifact@v4
