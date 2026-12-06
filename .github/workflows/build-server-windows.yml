@@ -214,10 +214,8 @@ jobs:
           -DSUNSHINE_PUBLISHER_NAME="MayXCloud" \
           -DSUNSHINE_PUBLISHER_WEBSITE="https://mayxcloud.click" \
           -DSUNSHINE_PUBLISHER_ISSUE_URL="https://mayxcloud.click"
-        echo "::add-matcher::.github/matchers/gcc.json"
         # lan dau co the bi het RAM luc link; chay lai 1 luong va in lenh day du de thay loi that
         ninja -C build || ninja -C build -j1 -v
-        echo "::remove-matcher owner=gcc::"
     - name: Package Windows
       shell: msys2 {0}
       run: |
