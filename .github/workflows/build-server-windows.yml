@@ -36,7 +36,7 @@ jobs:
         git apply --whitespace=nowarn ../mx/server.patch
     - name: Nen source
       run: |
-        tar -czf src.tgz src
+        find src -xtype l -delete; tar -chzf src.tgz src
         ls -la src.tgz
     - name: Luu source
       uses: actions/upload-artifact@v4
