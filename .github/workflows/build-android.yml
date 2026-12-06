@@ -1,0 +1,77 @@
+name: Build MayXCloud Gaming (Android APK)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android.patch'
+      - 'mayxcloud.keystore'
+      - '.github/workflows/build-android.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UPSTREAM: https://github.com/moonlight-stream/moonlight-android.git
+      UPSTREAM_COMMIT: b48494cb96bff23d8886c4775cc4f39a1075495d
+    steps:
+      - name: Lay file cua repo nay
+        uses: actions/checkout@v4
+        with:
+          path: mx
+
+      - name: Tai source Moonlight Android goc va ap ban sua MayXCloud
+        run: |
+          set -e
+          git init -q src
+          cd src
+          git config core.autocrlf false
+          git remote add upstream "$UPSTREAM"
+          git fetch -q --depth 1 upstream "$UPSTREAM_COMMIT"
+          git checkout -q FETCH_HEAD
+          git submodule update --init --recursive --depth 1
+          git apply --whitespace=nowarn ../mx/android.patch
+          cp ../mx/mayxcloud.keystore ./mayxcloud.keystore
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cai Android SDK / NDK
+        run: |
+          set -e
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "platforms;android-37" "ndk;29.0.14206865" "build-tools;36.0.0" >/dev/null || \
+            "$SDKM" "platforms;android-37" "ndk;29.0.14206865"
+
+      - name: Build APK
+        working-directory: src
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleNonRootRelease
+
+      - name: Doi ten APK
+        run: |
+          mkdir out
+          cp "$(find src/app/build/outputs/apk -name '*.apk' | head -n1)" out/MayXCloud-Gaming.apk
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MayXCloud-Gaming-APK
+          path: out/MayXCloud-Gaming.apk
+
+      - name: Dang len Releases (de tai APK truc tiep tren dien thoai)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: MayXCloud Gaming (Android) - ban moi nhat
+          body: Tai file MayXCloud-Gaming.apk ve dien thoai va cai dat.
+          files: out/MayXCloud-Gaming.apk
+          make_latest: false
