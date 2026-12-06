@@ -1,0 +1,119 @@
+name: Build MayXCloud Gaming (Windows client)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'client.patch'
+      - '.github/workflows/build-client-windows.yml'
+
+permissions:
+  contents: write
+
+env:
+  UPSTREAM: https://github.com/moonlight-stream/moonlight-qt.git
+  UPSTREAM_COMMIT: 141ac1a289c8d42d009eac23a48ae877c3d3ed34
+  QT_VERSION: 6.12.1
+
+jobs:
+  prepare:
+    name: Chuan bi source (Linux)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Lay file cua repo nay
+        uses: actions/checkout@v4
+        with:
+          path: mx
+
+      - name: Tai source Moonlight-Qt goc va ap ban sua MayXCloud
+        shell: bash
+        run: |
+          set -e
+          git init -q src
+          cd src
+          git config core.autocrlf false
+          git remote add upstream "$UPSTREAM"
+          git fetch -q --depth 1 upstream "$UPSTREAM_COMMIT"
+          git checkout -q FETCH_HEAD
+          git submodule update --init --recursive --depth 1
+          git apply --whitespace=nowarn ../mx/client.patch
+
+      - name: Nen source
+        run: |
+          tar -czf client-src.tgz src
+          ls -la client-src.tgz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-src
+          path: client-src.tgz
+          retention-days: 1
+          compression-level: 0
+
+  windows:
+    name: MayXCloud Gaming (Windows x64)
+    needs: prepare
+    runs-on: windows-2025
+    timeout-minutes: 120
+    steps:
+      - name: Tai source da ap ban sua
+        uses: actions/download-artifact@v4
+        with:
+          name: client-src
+          path: .
+
+      - name: Giai nen source
+        shell: bash
+        run: |
+          tar -xzf client-src.tgz
+          ls src | head
+
+      - name: Tai thu vien Windows
+        working-directory: src
+        shell: powershell
+        run: ./setup-deps.ps1
+
+      - name: Cai Qt (x64)
+        uses: jurplel/install-qt-action@v4
+        with:
+          cache: true
+          set-env: false
+          add-tools-to-path: false
+          version: ${{ env.QT_VERSION }}
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@073e34d7c2ab4ae6961ed7cca690b3abd5ba5a7e'
+
+      - name: Build x64
+        working-directory: src
+        shell: cmd
+        run: |
+          set "PATH=%QT_PATH%;%PATH%"
+          scripts\build-arch.bat Release x64
+        env:
+          QT_PATH: ${{ runner.workspace }}\Qt\${{ env.QT_VERSION }}\msvc2022_64\bin
+
+      - name: Dong goi
+        working-directory: src
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Compress-Archive -Path build\deploy-x64-release\* -DestinationPath out\MayXCloud-Gaming-Windows-x64-portable.zip
+          $msi = Get-ChildItem -Path build\installer-x64-release -Filter *.msi -Recurse | Select-Object -First 1
+          if ($msi) { Copy-Item $msi.FullName out\MayXCloud-Gaming-Windows-x64.msi }
+          Get-ChildItem out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MayXCloud-Gaming-Windows
+          path: src/out/*
+          if-no-files-found: error
+
+      - name: Dang len Releases (tai truc tiep)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: client-windows-latest
+          name: MayXCloud Gaming (Windows) - ban moi nhat
+          body: Ban portable (.zip, giai nen la chay MayXCloudGaming.exe) va ban cai (.msi) neu co.
+          files: src/out/*
+          make_latest: false
