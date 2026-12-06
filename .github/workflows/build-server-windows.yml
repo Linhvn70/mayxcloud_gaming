@@ -12,6 +12,39 @@ env:
   UPSTREAM: https://github.com/LizardByte/Sunshine.git
   UPSTREAM_COMMIT: 13ca613c57c41140b4c3185f8d42dfee3b44315e
 jobs:
+  prepare:
+    name: Chuan bi source (Linux)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - name: Lay file cua repo nay
+      uses: actions/checkout@v4
+      with:
+        path: mx
+    - name: Tai source Sunshine goc va ap ban sua MayXCloud
+      shell: bash
+      run: |
+        set -e
+        git init -q src
+        cd src
+        git config core.autocrlf false
+        git remote add upstream "$UPSTREAM"
+        git fetch -q --depth 1 upstream "$UPSTREAM_COMMIT"
+        git checkout -q FETCH_HEAD
+        git submodule update --init --recursive --depth 1
+        git apply --whitespace=nowarn ../mx/server.patch
+    - name: Nen source
+      run: |
+        tar -czf src.tgz src
+        ls -la src.tgz
+    - name: Luu source
+      uses: actions/upload-artifact@v4
+      with:
+        name: server-src
+        path: src.tgz
+        retention-days: 1
+        compression-level: 0
   server:
     name: MayXCloud-Gaming-Server (Windows x64)
     runs-on: windows-2022
@@ -32,23 +65,17 @@ jobs:
           msystem: ucrt64
           toolchain: ucrt-x86_64
     steps:
-    - name: Lay file cua repo nay
-      uses: actions/checkout@v4
+    - name: Tai source da ap ban sua
+      uses: actions/download-artifact@v4
       with:
-        path: mx
-    - name: Tai source Sunshine goc va ap ban sua MayXCloud
+        name: server-src
+        path: .
+    - name: Giai nen source
       shell: bash
       working-directory: .
       run: |
-        set -e
-        git init -q src
-        cd src
-        git config core.autocrlf false
-        git remote add upstream "$UPSTREAM"
-        git fetch -q --depth 1 upstream "$UPSTREAM_COMMIT"
-        git checkout -q FETCH_HEAD
-        git submodule update --init --recursive --depth 1
-        git apply --whitespace=nowarn ../mx/server.patch
+        tar -xzf src.tgz
+        ls src | head
     - name: Setup Dependencies Windows
       uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c
       with:
@@ -198,10 +225,6 @@ jobs:
         cpack -G ZIP
         mv ./cpack_artifacts/Sunshine.msi ../artifacts/MayXCloud-Gaming-Server-installer.msi
         mv ./cpack_artifacts/Sunshine.zip ../artifacts/MayXCloud-Gaming-Server-portable.zip
-    - name: Debug wix
-      if: always()
-      shell: msys2 {0}
-      run: cat ./build/cpack_artifacts/_CPack_Packages/win64/WIX/wix.log || true
     - name: Upload Artifacts
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
@@ -218,3 +241,4 @@ jobs:
           src/artifacts/MayXCloud-Gaming-Server-installer.msi
           src/artifacts/MayXCloud-Gaming-Server-portable.zip
         make_latest: false
+    needs: prepare
